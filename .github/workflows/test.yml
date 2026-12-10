@@ -1,0 +1,62 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/ruff-action@v3
+      - run: ruff format --check .
+
+  cpu:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.9", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install (CPU PyTorch, no Triton)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[test]"
+      - name: Tests (Triton tests skip without Triton)
+        run: pytest -q
+      - name: Examples
+        run: for f in examples/*.py; do python "$f"; done
+
+  triton-interpreter:
+    # Kernel logic on CPU through Triton's interpreter (fp32, small tiles)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[test,triton]"
+      - run: pytest -q tests/test_triton.py
+        env:
+          TRITON_INTERPRET: "1"
+
+  gpu:
+    # Documented GPU job: needs a self-hosted runner labelled `gpu` with CUDA and a
+    # recent NVIDIA driver. Run manually from the Actions tab.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, gpu]
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python -m venv .venv
+          .venv/bin/pip install torch
+          .venv/bin/pip install -e ".[test,triton]"
+      - run: .venv/bin/pytest -q -s
+      - run: .venv/bin/python benchmarks/benchmark.py --quick --iters 20
