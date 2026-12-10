@@ -72,7 +72,7 @@ def check(q, k, v, kw, dtype, label=""):
     ref_out = reference_attention(q, k, v, **kw).to(DEVICE)
     torch.testing.assert_close(ref[0], ref_out)  # the torch path agrees with the oracle
     tol = TOL[dtype]
-    for name, a, b in zip(("out", "dq", "dk", "dv"), tri, ref):
+    for name, a, b in zip(("out", "dq", "dk", "dv"), tri, ref, strict=True):
         assert torch.isfinite(a).all(), (label, name)
         err = (a.double() - b).abs().max().item()
         scale = max(1.0, b.abs().max().item())
@@ -184,7 +184,7 @@ def test_module_parity_with_identical_weights(dtype):
     out_ref.backward(do.double())
     tol = TOL[dtype] * 2
     pairs = [("out", out_tri, out_ref), ("dx", x_tri.grad, x_ref.grad)]
-    pairs += [(f"d{n}", p1.grad, p2.grad) for (n, p1), p2 in zip(tri.named_parameters(), ref.parameters())]
+    pairs += [(f"d{n}", p1.grad, p2.grad) for (n, p1), p2 in zip(tri.named_parameters(), ref.parameters(), strict=True)]
     for name, a, b in pairs:
         err = (a.double() - b).abs().max().item()
         assert err <= tol * max(1.0, b.abs().max().item()), f"{name}: {err:.3e}"

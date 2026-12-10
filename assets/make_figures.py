@@ -75,7 +75,7 @@ def permissions(is_context, group=None, time=None):
 def draw_matrix(ax, m, labels, title):
     n = len(labels)
     ax.imshow(m == ALLOWED, cmap=ListedColormap([BG, OURS]), vmin=0, vmax=1)
-    for i, j in zip(*np.nonzero(m == ROLE)):
+    for i, j in zip(*np.nonzero(m == ROLE), strict=True):
         ax.add_patch(plt.Rectangle((j - 0.5, i - 0.5), 1, 1, facecolor=LGRAY, hatch="////", edgecolor=DGRAY, lw=0))
     ax.set_xticks(range(n), labels)
     ax.set_yticks(range(n), labels)
@@ -179,7 +179,7 @@ def draw_speedup(ax, by, mode, title):
     ax.set_xlim(0.5, 16)
     ax.set_xticks([0.5, 1, 2, 4, 8, 16], ["0.5×", "1×", "2×", "4×", "8×", "16×"])
     ax.minorticks_off()
-    for yi, v, h in zip(y, s, hi):
+    for yi, v, h in zip(y, s, hi, strict=True):
         ax.text(max(v, h, 1) * 1.08, yi, f"{v:.1f}×", va="center", fontsize=8)
     ax.set_title(title, fontsize=10)
     ax.set_xlabel("speedup over PyTorch (→ better)")

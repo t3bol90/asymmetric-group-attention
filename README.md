@@ -1,7 +1,7 @@
 # Asymmetric Group Attention
 
 [![tests](https://github.com/t3bol90/asymmetric-group-attention/actions/workflows/test.yml/badge.svg)](https://github.com/t3bol90/asymmetric-group-attention/actions/workflows/test.yml)
-![python](https://img.shields.io/badge/python-3.9%2B-blue)
+![python](https://img.shields.io/badge/python-3.10%2B-blue)
 ![license](https://img.shields.io/badge/license-MIT-lightgrey)
 
 An attention layer where **targets read context, but context never reads targets**. Tokens can be split into groups, and an optional clock says when each token becomes available. One masking rule covers cross-variable mixing in time series, packed examples, prefix LMs and chunk summaries. It ships a readable PyTorch backend and a fused Triton kernel (forward and backward) with identical weights, outputs and gradients.

@@ -47,7 +47,7 @@ def reference_attention(q, k, v, *, is_context, group_ids=None, available_at=Non
                 w = [math.exp(x - mx) for x in logits]
                 z = sum(w)
                 acc = torch.zeros(d, dtype=torch.float64)
-                for wj, j in zip(w, keys):
+                for wj, j in zip(w, keys, strict=True):
                     acc += (wj / z) * vf[b, hh, j]
                 out[b, hh, i] = acc
     return out.reshape(*lead, h, n, d)
